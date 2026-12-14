@@ -1,10 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add Reefy for Claude with the same setup and private app workflows as ChatGPT.
+
 ## 2026.1117.0
 
 Guide Ethernet, local Reefy-Setup Wi-Fi and dashboard WiFi configuration from the shared onboarding source. Keep passwords on the local setup page or dashboard, outside chat. Preserve plugin identities, account connections and permissions; no firmware change is required.
 
-## Unreleased
+## Storage and app links
 
 Match minimized tool responses: confirm internal storage using disk name, model and capacity; keep physical disk identifiers internal. Open existing apps through the launcher and retain verified completion links. Package installation and release remain separate steps.
 
@@ -52,7 +56,7 @@ Add guided firmware update consent, verified progress and setup continuation. Ke
 
 Restore explicit owner app links in background completion replies and mandatory storage-choice guidance. Give foreground app startup its own operation card, retaining reef names and Voice progress guidance. Add package regression coverage for both environments.
 
-## Unreleased
+## Setup and packaging history
 
 - Make the internal SSD the recommended new-device setup choice in text and voice, with an explicit exact-disk erase-or-preserve decision before adoption. Generic setup consent never authorizes erasure.
 

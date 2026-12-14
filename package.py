@@ -65,6 +65,25 @@ def render_skills(domain, provider):
     return files
 
 
+def render_claude_package(domain):
+    """Claude auto-discovers skills/ and .mcp.json at the archive root."""
+    name = deployment_name(domain)
+    release = json.loads((ROOT / 'plugin.json').read_text())
+    manifest = {
+        'name': name,
+        'version': release['version'],
+        'description': 'Set up Reefy computers, check hardware and status, install catalog apps, '
+                       'and build and update private apps on your own computer.',
+        'author': {'name': release['author']['name']},
+        'homepage': 'https://' + domain,
+    }
+    server = {'type': 'http', 'url': 'https://' + domain + '/mcp'}
+    files = render_skills(domain, 'claude')
+    files['.claude-plugin/plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+    files['.mcp.json'] = (json.dumps({'mcpServers': {name: server}}, indent=2) + '\n').encode()
+    return files
+
+
 def build_update(base_zip, output_zip, domain, expected_app_id):
     """Preserve the downloaded private plugin identity and registered mapping."""
     import copy

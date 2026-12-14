@@ -1,0 +1,1 @@
+Use the Reefy tools from this Claude plugin and check the connected account and environment. If sign-in or permission is missing, use Claude's connector authorization flow. Never request passwords or tokens in chat. Respect tool denials. Connecting the account or approving a tool does not replace the user's explicit disk or reboot decision.

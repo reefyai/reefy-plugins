@@ -1,4 +1,4 @@
-"""Repository automation for reproducible portable scaffold artifacts."""
+"""Repository automation for reproducible plugin artifacts."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from package import render_package, render_workspace_package
+from package import DEPLOYMENTS, render_claude_package, render_package, render_workspace_package
 from tools.submission_checks import listing_issues, review_issues
 
 
@@ -28,23 +28,25 @@ def build():
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip())
     artifacts = []
     preflight = []
-    for domain, name in [('reefy.dev', 'reefy-dev'), ('reefy.ai', 'reefy')]:
-        files = render_package(domain)
-        path = destination / (name + '.zip')
+
+    def archive(filename, domain, kind, files, manifest='plugin.json'):
+        path = destination / filename
         write_archive(path, files)
-        preflight.append({'file': path.name, 'listing_issues': listing_issues(files),
-                          'review_issues': review_issues(files)})
-        artifacts.append({'file': path.name, 'domain': domain,
-                          'package_version': json.loads(files['plugin.json'])['version'],
-                          'artifact_kind': 'portable-scaffold',
+        artifacts.append({'file': filename, 'domain': domain,
+                          'package_version': json.loads(files[manifest])['version'],
+                          'artifact_kind': kind,
                           'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
-    files = render_workspace_package()
-    path = destination / 'reefy-dev-workspace.zip'
-    write_archive(path, files)
-    artifacts.append({'file': path.name, 'domain': 'reefy.dev',
-                      'package_version': json.loads(files['plugin.json'])['version'],
-                      'artifact_kind': 'registered-workspace-package',
-                      'sha256': hashlib.sha256(path.read_bytes()).hexdigest()})
+
+    for domain, name in DEPLOYMENTS.items():
+        files = render_package(domain)
+        archive(name + '.zip', domain, 'portable-scaffold', files)
+        preflight.append({'file': name + '.zip', 'listing_issues': listing_issues(files),
+                          'review_issues': review_issues(files)})
+    archive('reefy-dev-workspace.zip', 'reefy.dev', 'registered-workspace-package',
+            render_workspace_package())
+    for domain, name in DEPLOYMENTS.items():
+        archive(name + '-claude.zip', domain, 'claude-plugin', render_claude_package(domain),
+                '.claude-plugin/plugin.json')
     receipt = {'source_sha': source, 'source_dirty': dirty,
                'artifact_kind': 'package-build', 'artifacts': artifacts}
     (destination / 'submission-preflight.json').write_text(json.dumps({'source_sha': source, 'packages': preflight, 'note': 'Offline checks only; live acceptance, reviewer access and portal approval are separate.'}, indent=2) + '\n')

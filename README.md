@@ -7,12 +7,14 @@ Shared onboarding skills and assistant packages for Reefy. The hosted Reefy serv
 - `shared/skills/`: authoritative workflow instructions.
 - `shared/docs/`: shared onboarding and golden journey.
 - `providers/chatgpt/plugin/`: existing portable ChatGPT manifest and MCP configuration.
-- `providers/claude/` and `providers/grok/`: integration status and future provider adapters.
+- [Claude](providers/claude/README.md) bundles the shared skills with a remote MCP connector.
+- `providers/<host>/guidance/` supplies instructions for host features such as monitoring and Voice.
+- `providers/grok/` is reserved for future work.
 - `package.py`: shared renderer and existing registered-package update helper.
 - `tests/`: synthetic package validation and distribution regressions.
 - `tools/build.py`: repository automation producing reproducible package ZIPs and checksums.
 
-Dev and production use the same workflow, tool contracts and `/mcp` path. Only trusted deployment configuration and environment-owned identities differ. Claude and Grok distribution is not implemented yet; presence of a provider folder does not imply host support.
+Dev and production use the same workflow, tool contracts and `/mcp` path. Only trusted deployment configuration and environment-owned identities differ. The Claude ZIPs are local test candidates. Grok distribution is not implemented.
 
 ## Development
 
@@ -22,7 +24,9 @@ The package is readable by its recipients. Never commit credentials, personalize
 
 ## Distribution status
 
-Portable packages include the reviewed listing and Reefy icon. They are release candidates, not approved public directory releases. Resolve the preflight report, validate host registration and live behavior, and complete OpenAI review before public publication. Existing private registered ChatGPT packages use their downloaded `.app.json` mapping. The update helper preserves that identity and avoids adding a duplicate direct MCP connection. Supply the downloaded package privately; no real registered mapping is committed here.
+For Claude installation, OAuth and local checks, see [Reefy for Claude](providers/claude/README.md). The build writes `dist/reefy-dev-claude.zip` and `dist/reefy-claude.zip`. Live acceptance and directory publication are separate steps.
+
+ChatGPT portable packages include the reviewed listing and Reefy icon. They are release candidates, not approved public directory releases. Resolve the preflight report, validate host registration and live behavior, and complete OpenAI review before public publication. Existing private registered ChatGPT packages use their downloaded `.app.json` mapping. The update helper preserves that identity and avoids adding a duplicate direct MCP connection. Supply the downloaded package privately; no real registered mapping is committed here.
 
 Publishing this repository does not update the existing Reefy Dev installation, import a workspace marketplace or submit a public plugin. Those distribution steps have their own validation gates.
 
