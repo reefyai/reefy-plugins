@@ -37,6 +37,15 @@ def render_package(domain):
             files[relative] = (json.dumps(value, indent=2) + '\n').encode()
         else:
             files[relative] = source.read_bytes()
+    if domain == 'reefy.ai':
+        publication = REPOSITORY / 'providers/chatgpt/publication'
+        overrides = json.loads((publication / 'metadata.json').read_text())
+        manifest = json.loads(files['plugin.json'])
+        settings = manifest['extensions']['com.openai']
+        for section in ('review', 'publication'):
+            settings[section].update(overrides[section])
+        files['plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+        files['assets/reefy.png'] = (publication / 'reefy.png').read_bytes()
     files.update(render_skills(domain, 'chatgpt'))
     return files
 

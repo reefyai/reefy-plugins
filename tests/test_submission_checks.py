@@ -93,7 +93,7 @@ def test_build_retains_submission_blockers_for_the_exact_archives(monkeypatch, t
     for package in report['packages']:
         with zipfile.ZipFile(tmp_path / 'dist' / package['file']) as archive:
             files = {name: archive.read(name) for name in archive.namelist()}
-        assert package['listing_issues'] == listing_issues(files)
+        assert package['listing_issues'] == listing_issues(files, public=package['file'] == 'reefy.zip')
         from tools.submission_checks import review_issues
         assert package['review_issues'] == review_issues(files)
 
@@ -109,3 +109,30 @@ def test_public_review_materials_are_complete_without_account_credentials():
         assert 'test_credentials' not in settings['review']
         assert 'reviewer_instructions' not in settings['review']
         assert settings['review']['demo_recording_url'].startswith('https://youtu.be/')
+
+
+def test_production_update_preserves_private_settings_and_demo():
+    def settings(domain):
+        return json.loads(render_package(domain)['plugin.json'])['extensions']['com.openai']
+
+    public = settings('reefy.ai')
+    dev = settings('reefy.dev')
+    assert public['publication']['countries'] == []
+    assert 'Initial public release' not in public['publication']['release_notes']
+    assert 'countries' not in dev['publication']
+    review = public['review']
+    assert review['commerce'] is False
+    assert 'retailers' in review['commerce_description'].lower()
+    assert 'commerce' not in dev['review']
+    assert review['demo_recording_url'] == dev['review']['demo_recording_url']
+    create, update = review['test_cases']['positive'][-2:]
+    assert 'ensure_development_service' in create['tools_triggered']
+    assert 'update_private_app' in update['tools_triggered']
+    assert all('no Reefy tools' in case['description'] for case in review['test_cases']['negative'])
+
+
+def test_public_logo_requires_more_pixels_than_composer_icon(candidate):
+    import struct
+    icon = candidate['assets/reefy.png']
+    candidate['assets/reefy.png'] = icon[:16] + struct.pack('>II', 64, 64) + icon[24:]
+    assert [issue.split(':')[0] for issue in listing_issues(candidate)] == ['logo']

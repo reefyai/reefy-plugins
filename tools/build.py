@@ -40,7 +40,7 @@ def build():
     for domain, name in DEPLOYMENTS.items():
         files = render_package(domain)
         archive(name + '.zip', domain, 'portable-scaffold', files)
-        preflight.append({'file': name + '.zip', 'listing_issues': listing_issues(files),
+        preflight.append({'file': name + '.zip', 'listing_issues': listing_issues(files, public=domain == 'reefy.ai'),
                           'review_issues': review_issues(files)})
     archive('reefy-dev-workspace.zip', 'reefy.dev', 'registered-workspace-package',
             render_workspace_package())

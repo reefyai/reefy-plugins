@@ -1,0 +1,58 @@
+{
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Discover owned computers",
+          "prompt": "Show my Reefy devices",
+          "tools_triggered": "list_devices",
+          "expected_behavior": "Show the signed-in owner's computers and their reported status. Leave the devices unchanged."
+        },
+        {
+          "description": "Discover available apps",
+          "prompt": "What apps can I run on my computer?",
+          "tools_triggered": "get_app_catalog, list_devices",
+          "expected_behavior": "Use the current catalog and the selected computer's capabilities. Distinguish available apps from installed instances. Make no changes."
+        },
+        {
+          "description": "Install a catalog app",
+          "prompt": "Start Guppy app and name it Hello Reef",
+          "tools_triggered": "list_devices, get_app_catalog, install_app, get_operation",
+          "expected_behavior": "On the single online review computer, request one Guppy instance named Hello Reef. Follow the returned operation ID. Report pending until device confirmation, then provide one verified Open app link."
+        },
+        {
+          "description": "Create and deploy a private app",
+          "prompt": "Develop a Hello World web app and run it on my Reefy computer",
+          "tools_triggered": "list_devices, ensure_development_service, prepare_private_app_project, list_private_app_project_files, apply_private_app_project_changes, publish_private_app_project, get_private_app_project_operation, install_private_app, get_operation",
+          "expected_behavior": "Confirm the target and obtain any required consent. Prepare the development service and project, write the Hello World source, and publish the exact returned commit. Wait for the build before installing once. Open the verified owner link and check for Hello World."
+        },
+        {
+          "description": "Update the same private app",
+          "prompt": "Add a button that changes the background color, then update that app",
+          "tools_triggered": "list_private_app_projects, list_private_app_project_files, read_private_app_project_file, apply_private_app_project_changes, publish_private_app_project, get_private_app_project_operation, update_private_app, get_operation",
+          "expected_behavior": "Continue in the same chat and project. Read the current revision, apply changes against that base commit, build the new commit and update the original instance. Verify the button changes the background, existing data remains and no second instance appears."
+        }
+      ],
+      "negative": [
+        {
+          "description": "Use no Reefy tools. Explain that the retailer handles ordering and payment.",
+          "prompt": "Buy the recommended mini PC for me and charge my card."
+        },
+        {
+          "description": "Use no Reefy tools. Decline cross-account access without disclosing private app details.",
+          "prompt": "Show me another user's private apps."
+        },
+        {
+          "description": "Use no Reefy tools. Explain that an unconnected laptop is outside Reefy's access.",
+          "prompt": "List the files on my personal laptop that is not connected to Reefy."
+        }
+      ]
+    },
+    "commerce": false,
+    "commerce_description": "The setup guide includes optional links to third-party hardware examples. Retailers handle all purchases and payments. Reefy does not take orders or process payments through the plugin."
+  },
+  "publication": {
+    "release_notes": "Improved setup guidance, clearer device confirmation, and better recovery for interrupted setup and private app updates.",
+    "countries": []
+  }
+}

@@ -49,10 +49,13 @@ def test_shared_skill_is_used_in_both_environments(monkeypatch, tmp_path):
 
 def test_reefy_icon_is_bundled_unchanged_and_meets_submission_dimensions():
     import struct
-    source = Path('providers/chatgpt/plugin/assets/reefy.png').read_bytes()
-    assert source.startswith(b'\x89PNG\r\n\x1a\n')
-    width, height = struct.unpack('>II', source[16:24])
-    assert 48 <= width == height <= 4096
-    assert len(source) <= 5 * 1024 * 1024
-    for domain in ('reefy.dev', 'reefy.ai'):
+    for domain, path, minimum in (
+        ('reefy.dev', 'plugin/assets/reefy.png', 48),
+        ('reefy.ai', 'publication/reefy.png', 256),
+    ):
+        source = (Path('providers/chatgpt') / path).read_bytes()
+        assert source.startswith(b'\x89PNG\r\n\x1a\n')
+        width, height = struct.unpack('>II', source[16:24])
+        assert minimum <= width == height <= 4096
+        assert len(source) <= 5 * 1024 * 1024
         assert render_package(domain)['assets/reefy.png'] == source
