@@ -7,7 +7,7 @@
 - Show installation progress and provide a verified app link after the computer confirms startup.
 - Simplify GMKtec setup with automatic USB boot guidance and Reefy hardware illustrations.
 - Ask before erasing internal storage and respect the choice to keep existing data.
-- Improve private app creation and updates while preserving saved data.
+- Explain verified private app updates and failed builds in Voice, including what was checked about saved data.
 
 ## 2026.1117.0
 

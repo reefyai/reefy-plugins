@@ -74,3 +74,15 @@ def test_voice_progress_before_loading_and_after_handoff(files):
     assert 'after verification' in develop
     assert 'one increment per page visit' in develop
     assert 'health checks' in develop
+
+
+@pytest.mark.parametrize('render', [package.render_package, package.render_claude_package])
+@pytest.mark.parametrize('domain', ['reefy.ai', 'reefy.dev'])
+def test_private_voice_preservation_requires_verified_facts(render, domain):
+    develop = render(domain)['skills/reefy-develop/SKILL.md'].decode()
+    assert 'The updated app is running.' in develop
+    assert 'The new build failed.' in develop
+    assert 'The previous release is still running.' in develop
+    assert 'This test did not change your saved data.' in develop
+    assert 'only if' in develop.split('This test did not change your saved data.', 1)[1][:100]
+    assert 'same data mount' in develop
