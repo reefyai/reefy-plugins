@@ -120,6 +120,18 @@ def test_claude_verified_owner_link_without_widget(domain):
         assert 'Use a visible launcher if available' not in skill
 
 
+@pytest.mark.parametrize('domain', ['reefy.dev', 'reefy.ai'])
+def test_preservation_is_an_explicit_json_boolean(domain):
+    for render in (package.render_claude_package, package.render_package):
+        files = render(domain)
+        for path in (SETUP, GUIDE):
+            text = files[path].decode()
+            assert '{"preserve_internal_storage": true}' in text
+            assert 'Never quote the boolean' in text
+            assert '{"preserve_internal_storage": "true"}' not in text
+            assert 'get_device_storage' in text or 'inspect storage' in text
+
+
 def test_claude_voice_uses_advertised_wait_only():
     for domain in ('reefy.dev', 'reefy.ai'):
         files = package.render_claude_package(domain)

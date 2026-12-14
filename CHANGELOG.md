@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add Reefy for Claude with the same setup and private app workflows as ChatGPT.
+- Ask before erasing internal storage and respect the choice to keep existing data.
 - Improve private app creation and updates while preserving saved data.
 
 ## 2026.1117.0
