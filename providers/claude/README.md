@@ -37,7 +37,8 @@ without a second Reefy installation.
 Claude checks running operations while the conversation is active. If it
 cannot wait, reply **Continue setup** in that conversation to check the same
 operation. Only verified app readiness warrants an **Open app** action.
-A visible launcher or a returned owner link can provide that action. The
+After startup, use the returned owner link directly. An embedded card may
+fail to display even if the app is ready. The
 package makes no promise of background events, spoken callbacks or UI cards.
 
 ## Build and verify

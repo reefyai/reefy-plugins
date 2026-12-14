@@ -80,3 +80,53 @@ def test_archives_and_receipts(tmp_path, monkeypatch):
     assert receipt == build.build()
     preflight = json.loads((destination / 'submission-preflight.json').read_text())
     assert {p['file'] for p in preflight['packages']} == {'reefy.zip', 'reefy-dev.zip'}
+
+
+def test_shared_project_readiness_and_missing_commit_recovery():
+    packages = [package.render_workspace_package()]
+    for domain in ('reefy.dev', 'reefy.ai'):
+        packages.extend((package.render_package(domain), package.render_claude_package(domain)))
+    for files in packages:
+        skill = files[DEVELOP].decode()
+        assert skill.index('ensure_development_service') < skill.index('prepare_private_app_project')
+        for expected in ('confirmation_required', 'interrupt_builds=true', 'explicit approval',
+                         'Only proceed on `ready`', 'If the commit is missing', 'verify the intended changes',
+                         'Never guess a commit', 'Never repeat an edit just to discover its commit'):
+            assert expected in skill
+
+
+@pytest.mark.parametrize('domain', ['reefy.dev', 'reefy.ai'])
+def test_claude_spoken_status_and_resume(domain):
+    files = package.render_claude_package(domain)
+    for path in (SETUP, DEVELOP):
+        skill = files[path].decode()
+        assert 'each pending check' in skill
+        assert 'Continue setup' in skill
+        assert 'never dictate' in skill.lower() or 'never read a URL' in skill
+    assert 'failed build' in files[DEVELOP].decode()
+
+
+@pytest.mark.parametrize('domain', ['reefy.dev', 'reefy.ai'])
+def test_claude_verified_owner_link_without_widget(domain):
+    files = package.render_claude_package(domain)
+    for path in (SETUP, DEVELOP):
+        skill = files[path].decode()
+        assert 'one **Open app** Markdown link' in skill
+        assert 'get_operation.app_url' in skill
+        assert 'Do not call `render_app_launcher` again' in skill
+        assert 'Never assume a card appeared' in skill
+        assert 'Never construct a URL' in skill
+        assert 'if no launcher is visible' not in skill
+        assert 'Use a visible launcher if available' not in skill
+
+
+def test_claude_voice_uses_advertised_wait_only():
+    for domain in ('reefy.dev', 'reefy.ai'):
+        files = package.render_claude_package(domain)
+        for path in (SETUP, DEVELOP):
+            text = files[path].decode()
+            assert 'wait_seconds' in text and '15' in text and 'immediate' in text
+            assert 'seven reads' in text and '90 seconds' in text
+        assert 'JSON null' in files[DEVELOP].decode()
+        assert 'action' in files[DEVELOP].decode()
+        assert b'wait_seconds' not in package.render_package(domain)[SETUP]

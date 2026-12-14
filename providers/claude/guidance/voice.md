@@ -1,1 +1,1 @@
-If using voice, acknowledge verified milestones briefly. Show the app action in writing and never read a URL aloud. Do not promise spoken updates after this exchange.
+In voice, briefly announce when adoption and installation start. After each pending check, speak the verified status. Announce each completion only after device verification. If you cannot keep checking, offer **Continue setup**. Show the owner link in writing and never read a URL aloud. Do not promise spoken updates after this exchange.

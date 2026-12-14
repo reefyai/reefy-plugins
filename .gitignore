@@ -7,3 +7,4 @@ dist/
 *.key
 *.raw
 .env
+.DS_Store
