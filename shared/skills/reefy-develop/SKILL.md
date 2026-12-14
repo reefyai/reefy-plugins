@@ -12,7 +12,7 @@ Use the existing Reefy connection. Do not ask users to install another plugin, c
 3. Author source through `apply_private_app_project_changes(project_id,base_commit,request_id,changes)`. Use null base_commit only for an empty repository. Each batch makes one atomic commit. Use create for a new file, replace for complete replacement, edit for exact old_text/new_text replacements, or delete for an existing file. Each old_text must occur exactly once in the original file; overlapping matches are rejected. Preserve unrelated files and the existing /data layout. Include Dockerfile and reefy/app.json when creating an app.
 4. Use the returned exact commit. Reuse a request ID only for an identical retry. On source_conflict, list and read the current revision before preparing another edit; never force an overwrite. Source persists on the computer and can be reopened in a fresh chat. No cloud Git checkout, token, credential file, shell request or second connection is required. Do not attempt a credential-returning fallback. Source passes transiently through Reefy; builds and repositories remain on the computer.
 5. Call `publish_private_app_project(project_id,commit,request_id)` once per requested revision. Reuse that request ID on ambiguous retries. Read `get_private_app_project_operation` until published or failed, with bounded waits. Build/publication has no promised event trigger: do not invent one. A timeout is uncertainty, not permission to duplicate publication. A published result is a catalog release, not a running app.
-6. Use the returned app_id/release_id with `install_private_app` for the first runtime, or `update_private_app` for the existing instance. Never create another runtime for an edit. Follow the returned installation operation with the setup skill's status-card/event flow. Only actual device verification establishes readiness. Show the verified Open app launcher in the completion reply; never refer to an absent card. A failed build must leave the existing runtime and saved data unchanged.
+6. Use the returned app_id/release_id with `install_private_app` for the first runtime, or `update_private_app` for the existing instance. Never create another runtime for an edit. {{host:installation}} Only actual device verification establishes readiness. Show the verified Open app launcher in the completion reply; never refer to an absent card. A failed build must leave the existing runtime and saved data unchanged.
 7. Keep project, app, instance, revision, release and request handles for updates. In a fresh chat, rediscover the project and installed instance rather than relying on lost conversation context. Version each release; do not mutate published history. Never delete the project or runtime as a recovery shortcut.
 
 Source calls allow up to 32 changed paths per batch, 16 KiB per content/replacement value, and 64 KiB per complete request. Read pages contain up to 8192 bytes. Paginate instead of truncating files. Protected credential paths and non-text files cannot be read or edited; preserve binary assets. The account has 10 GB of source transfers per UTC calendar week and five active source calls. Retry temporary source_busy using retry_after_seconds. There is no new build quota. Do not keep retrying a weekly transfer-limit failure.
@@ -23,7 +23,7 @@ When a build or publication fails, read the actual error in its operation messag
 
 Check available tools before promising an action. A new skill, server deployment,
 reconnection or fresh chat does not prove that a required tool is exposed by the
-registered ChatGPT connection. If `get_private_app_project_logs` is missing,
+{{host:connection}}. If `get_private_app_project_logs` is missing,
 identify the host tool-metadata problem separately and use an actual operation
 message when available. Do not invent a call, claim a refresh succeeded without
 verification, or repeatedly rebuild to obtain diagnostics.
@@ -53,4 +53,4 @@ not exposed, say that before promising an update and offer the dashboard as an
 optional user action. Respect a request not to use the browser; do not fall
 back to browser automation, SSH or repeated resyncs.
 
-During Voice, briefly acknowledge each actual milestone. Say the app is ready only after verified installation. Show the Open app action in the written chat; never dictate its URL. Do not claim a written event continuation was spoken. If the host cannot continue speaking after tool work, explain the limitation once and retain written/card monitoring. Never fabricate narration, readiness or a second native connection to make the flow appear complete.
+{{host:development-voice}}

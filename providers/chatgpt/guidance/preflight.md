@@ -1,0 +1,1 @@
+Call `get_notification_capabilities` before mutation to confirm event permission and trigger normal reauthorization if missing. This result confirms permission only, not that monitoring is active. On hosts without event-triggered continuation, explain the limitation honestly and use the supported status action.

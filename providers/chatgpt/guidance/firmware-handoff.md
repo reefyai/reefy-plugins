@@ -1,0 +1,1 @@
+On completion/cancellation/failure or handoff, unsubscribe the exact temporary firmware and registration subscriptions through the host's standard lifecycle, then pause their tasks. A task pause alone is not proof of cleanup. Card Stop status checks does not cancel firmware work.

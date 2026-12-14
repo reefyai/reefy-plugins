@@ -32,10 +32,19 @@ def test_public_sources_do_not_name_private_repositories_or_infrastructure():
         assert '\u2014' not in text, path
 
 
-def test_shared_skill_is_used_in_both_environments():
-    source = Path('shared/skills/reefy-setup/SKILL.md').read_bytes()
+def test_shared_skill_is_used_in_both_environments(monkeypatch, tmp_path):
+    from shutil import copytree
+    copytree('shared', tmp_path / 'shared')
+    copytree('providers', tmp_path / 'providers')
+    monkeypatch.setattr('package.REPOSITORY', tmp_path)
+    key = 'skills/reefy-setup/SKILL.md'
+    source = tmp_path / 'shared' / key
+    source.write_bytes(source.read_bytes() + b'Synthetic shared change.\n')
     for domain in ('reefy.dev', 'reefy.ai'):
-        assert render_package(domain)['skills/reefy-setup/SKILL.md'] == source
+        skill = render_package(domain)[key]
+        assert skill.endswith(b'Synthetic shared change.\n')
+        assert b'{{host:' not in skill
+        assert Path('providers/chatgpt/guidance/operation-status.md').read_bytes().strip() in skill
 
 
 def test_reefy_icon_is_bundled_unchanged_and_meets_submission_dimensions():
