@@ -41,6 +41,19 @@ After startup, use the returned owner link directly. An embedded card may
 fail to display even if the app is ready. The
 package makes no promise of background events, spoken callbacks or UI cards.
 
+## GitHub bundle for directory review
+
+The production bundle in [plugins/reefy](../../plugins/reefy) is generated
+from the same inputs as the production ZIP. Run `python tools/sync_workspace.py`
+after changing shared content or provider guidance. CI compares every file
+with the production renderer. The dev connector stays in the test ZIP.
+The ChatGPT workspace catalog still lists only its existing dev package.
+
+Before submitting, confirm that Anthropic's directory preview resolves the
+plugin root containing `.claude-plugin/plugin.json`, `.mcp.json` and both
+skills. Check that the publisher displays as Reefy. A GitHub merge alone
+does not submit the plugin for review.
+
 ## Build and verify
 
 Run from the repository root with Python 3.12+, pytest and Claude Code.

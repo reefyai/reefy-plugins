@@ -142,3 +142,15 @@ def test_claude_voice_uses_advertised_wait_only():
         assert 'JSON null' in files[DEVELOP].decode()
         assert 'action' in files[DEVELOP].decode()
         assert b'wait_seconds' not in package.render_package(domain)[SETUP]
+
+
+def test_github_claude_bundle_matches_production_package():
+    """A checkout must expose the same skills and remote server as the reviewed ZIP."""
+    directory = package.REPOSITORY / 'plugins/reefy'
+    files = {p.relative_to(directory).as_posix(): p.read_bytes()
+             for p in directory.rglob('*') if p.is_file()}
+    assert files == package.render_claude_package('reefy.ai'), (
+        'Regenerate the Claude bundle with python tools/sync_workspace.py'
+    )
+    assert not any(p.is_symlink() for p in directory.rglob('*'))
+    assert not any(b'https://reefy.dev/' in v for v in files.values())

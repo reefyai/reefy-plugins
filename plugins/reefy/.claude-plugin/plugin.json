@@ -1,0 +1,9 @@
+{
+  "name": "reefy",
+  "version": "2026.1214.0",
+  "description": "Set up Reefy computers, check hardware and status, install catalog apps, and build and update private apps on your own computer.",
+  "author": {
+    "name": "Reefy"
+  },
+  "homepage": "https://reefy.ai"
+}
