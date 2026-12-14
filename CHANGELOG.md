@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Add Reefy for Claude with the same setup and private app workflows as ChatGPT.
-- Improve setup recovery when switching from Voice to text in the same chat.
+- Resume setup in the same chat after Voice and ask which setup to continue in a new chat.
 - Show installation progress and provide a verified app link after the computer confirms startup.
 - Simplify GMKtec setup with automatic USB boot guidance and Reefy hardware illustrations.
 - Ask before erasing internal storage and respect the choice to keep existing data.

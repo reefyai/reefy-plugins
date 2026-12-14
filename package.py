@@ -60,12 +60,14 @@ def render_skills(domain, provider):
     def include(match):
         return (guidance / (match[1].decode() + '.md')).read_bytes().rstrip(b'\n')
 
+    recovery = (REPOSITORY / 'shared/docs/resume.md').read_bytes().strip()
     files = {}
     for source in (REPOSITORY / 'shared/skills').rglob('*'):
         if source.is_file() and '__pycache__' not in source.parts and source.suffix not in ('.pyc', '.pyo'):
             relative = source.relative_to(REPOSITORY / 'shared').as_posix()
             data = source.read_bytes()
             if source.name == 'SKILL.md':
+                data = data.replace(b'{{shared:resume}}', recovery)
                 data = re.sub(rb'{{host:([a-z-]+)}}', include, data)
             files[relative] = data
     guide = REPOSITORY / 'shared/docs/device-onboarding.md'
