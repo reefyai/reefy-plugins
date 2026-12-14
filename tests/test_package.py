@@ -42,7 +42,7 @@ def test_update_preserves_registered_identity_assets_and_mapping(tmp_path):
         z.writestr('.app.json',json.dumps(mapping))
         z.writestr('assets/icon.svg','<svg/>')
         z.writestr('skills/existing/SKILL.md','Existing workflow')
-    assert build_update(base,out,'reefy.dev','synthetic-app')=={'name':'synthetic-reefy','version':'2026.1117.0'}
+    assert build_update(base,out,'reefy.dev','synthetic-app')=={'name':'synthetic-reefy','version':'2026.1214.0'}
     with zipfile.ZipFile(out) as z:
         assert json.loads(z.read('.app.json'))==mapping
         assert z.read('assets/icon.svg')==b'<svg/>'
@@ -291,3 +291,18 @@ def test_wifi_onboarding_is_local_and_does_not_collect_chat_credentials(domain):
     assert 'network setup does not adopt the device or erase storage' in guide
     assert 'do not invent a Wi-Fi tool' in skill
     assert f'https://{domain}/dashboard' in guide
+
+
+@pytest.mark.parametrize('domain', ['reefy.dev', 'reefy.ai'])
+def test_install_completion_uses_one_written_action_and_manual_status(domain):
+    files = render_package(domain)
+    setup = files['skills/reefy-setup/SKILL.md'].decode()
+    assert 'Check status' in setup and 'never polls' in setup
+    assert 'Stop foreground checks on cancellation' in setup
+    for name in ('reefy-setup', 'reefy-develop'):
+        text = files[f'skills/{name}/SKILL.md'].decode()
+        assert 'one **Open app** Markdown link' in text
+        assert 'get_operation.app_url' in text
+        assert 'Do not call `render_app_launcher`' in text
+        assert 'completion reply or status card' not in text
+        assert 'shows its Open app control' not in text
