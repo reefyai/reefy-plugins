@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import pytest
 
-from package import render_workspace_package, REPOSITORY
+from package import render_skills, render_workspace_package, REPOSITORY
 from tools.build import write_archive
 
 
@@ -43,7 +43,8 @@ def test_registered_mapping_and_package_identity_preserved():
 
 def test_workspace_bundle_has_environment_bound_shared_resources():
     files = render_workspace_package()
-    assert files['skills/reefy-setup/SKILL.md'] == (REPOSITORY / 'shared/skills/reefy-setup/SKILL.md').read_bytes()
+    for path, content in render_skills('reefy.dev', 'chatgpt').items():
+        assert files[path] == content
     guide = files['skills/reefy-setup/references/new-device.md']
     source = (REPOSITORY / 'shared/docs/device-onboarding.md').read_bytes()
     assert guide == source.replace(b'{{REEFY_ORIGIN}}', b'https://reefy.dev')

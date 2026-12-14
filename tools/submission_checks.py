@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 
 
-def listing_issues(files):
+def listing_issues(files, *, public=True):
     """Return actionable blockers without modifying a package or contacting services."""
     manifest = json.loads(files['plugin.json'])
     interface = manifest.get('extensions', {}).get('com.openai', {}).get('interface', {})
@@ -34,6 +34,7 @@ def listing_issues(files):
         issues.append('defaultPrompt: at most three nonempty prompts, each at most 128 characters')
     # Reefy distributes its existing PNG, rather than introducing image conversion.
     for field in ('logo', 'composerIcon'):
+        minimum = 256 if public and field == 'logo' else 48
         value = interface.get(field)
         safe = (isinstance(value, str) and value.startswith('./') and
                 '\\' not in value and '..' not in PurePosixPath(value).parts)
@@ -41,9 +42,9 @@ def listing_issues(files):
         valid = data and len(data) <= 5 * 1024 * 1024 and data.startswith(b'\x89PNG\r\n\x1a\n') and len(data) >= 24
         if valid:
             width, height = struct.unpack('>II', data[16:24])
-            valid = 48 <= width == height <= 4096
+            valid = minimum <= width == height <= 4096
         if not valid:
-            issues.append(f'{field}: bundle a square PNG, 48-4096 pixels and at most 5 MiB')
+            issues.append(f'{field}: bundle a square PNG, {minimum}-4096 pixels and at most 5 MiB')
     if '.app.json' in files or any(name.startswith('hooks/') for name in files):
         issues.append('Public submission cannot include app references or lifecycle hooks')
     return issues

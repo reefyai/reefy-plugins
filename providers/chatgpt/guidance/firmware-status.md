@@ -1,0 +1,1 @@
+Save the returned `update_id`, use `device.firmware_changed` and re-read `get_firmware_update` for the original update; retain its status card where supported. Do not claim a card or audible callback arrived without evidence.

@@ -1,0 +1,1 @@
+Follow the setup skill's foreground checks with `get_operation` for that installation. If waiting is unavailable, preserve the operation ID and offer **Continue setup**. Do not promise a background notification.

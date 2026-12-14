@@ -10,6 +10,13 @@
 
 Do not edit generated ZIPs as the source of truth. Preserve installed connection identities. Public GitHub commits and tags alone do not update a ChatGPT public directory release.
 
+For the ChatGPT update, maintain production review cases, commerce disclosure,
+countries and release notes in `providers/chatgpt/publication/metadata.json`.
+The production build uses the larger logo in the same directory. Check the
+inherited demo URL against each release. An empty countries list selects
+all available countries and clears previous restrictions on upload.
+These overrides leave the private workspace package and Claude source unchanged.
+
 Reviewer account: dedicated sample tenant, ready-to-use synthetic devices/apps and no interactive MFA/email/SMS prerequisite. Test all submitted scenarios before review. Keep real accounts, access credentials, fleet identifiers and account-specific acceptance evidence outside this repository.
 
 References:

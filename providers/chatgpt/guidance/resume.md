@@ -1,0 +1,1 @@
+Match a request to set up or name the computer to `adopt` (card title "Device adoption"), and a request to start a named app to `install` ("App startup"). A matching card can identify the step but its automatic refresh cannot replace a tool read.

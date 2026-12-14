@@ -1,14 +1,23 @@
-"""Render the approved portable scaffold without environment-specific workflows."""
+"""Render provider packages from shared Reefy workflows."""
 import json
+import re
 from pathlib import Path
 
 REPOSITORY = Path(__file__).parent
 ROOT = REPOSITORY / 'providers/chatgpt/plugin'
 
 
-def render_package(domain):
-    if domain not in ('reefy.dev', 'reefy.ai'):
+DEPLOYMENTS = {'reefy.dev': 'reefy-dev', 'reefy.ai': 'reefy'}
+
+
+def deployment_name(domain):
+    if domain not in DEPLOYMENTS:
         raise ValueError('Expected a configured Reefy deployment domain')
+    return DEPLOYMENTS[domain]
+
+
+def render_package(domain):
+    deployment_name(domain)
     files = {}
     for source in ROOT.rglob('*'):
         if not source.is_file():
@@ -28,13 +37,59 @@ def render_package(domain):
             files[relative] = (json.dumps(value, indent=2) + '\n').encode()
         else:
             files[relative] = source.read_bytes()
+    if domain == 'reefy.ai':
+        publication = REPOSITORY / 'providers/chatgpt/publication'
+        overrides = json.loads((publication / 'metadata.json').read_text())
+        manifest = json.loads(files['plugin.json'])
+        settings = manifest['extensions']['com.openai']
+        for section in ('review', 'publication'):
+            settings[section].update(overrides[section])
+        files['plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+        files['assets/reefy.png'] = (publication / 'reefy.png').read_bytes()
+    files.update(render_skills(domain, 'chatgpt'))
+    return files
+
+
+def render_skills(domain, provider):
+    """Keep workflow and consent shared. Insert only host-specific instructions."""
+    deployment_name(domain)
+    if provider not in ('chatgpt', 'claude'):
+        raise ValueError('Unknown skill provider')
+    guidance = REPOSITORY / 'providers' / provider / 'guidance'
+
+    def include(match):
+        return (guidance / (match[1].decode() + '.md')).read_bytes().rstrip(b'\n')
+
+    files = {}
     for source in (REPOSITORY / 'shared/skills').rglob('*'):
         if source.is_file() and '__pycache__' not in source.parts and source.suffix not in ('.pyc', '.pyo'):
             relative = source.relative_to(REPOSITORY / 'shared').as_posix()
-            files[relative] = source.read_bytes()
+            data = source.read_bytes()
+            if source.name == 'SKILL.md':
+                data = re.sub(rb'{{host:([a-z-]+)}}', include, data)
+            files[relative] = data
     guide = REPOSITORY / 'shared/docs/device-onboarding.md'
     files['skills/reefy-setup/references/new-device.md'] = guide.read_bytes().replace(
         b'{{REEFY_ORIGIN}}', ('https://' + domain).encode())
+    return files
+
+
+def render_claude_package(domain):
+    """Claude auto-discovers skills/ and .mcp.json at the archive root."""
+    name = deployment_name(domain)
+    release = json.loads((ROOT / 'plugin.json').read_text())
+    manifest = {
+        'name': name,
+        'version': release['version'],
+        'description': 'Set up Reefy computers, check hardware and status, install catalog apps, '
+                       'and build and update private apps on your own computer.',
+        'author': {'name': release['author']['name']},
+        'homepage': 'https://' + domain,
+    }
+    server = {'type': 'http', 'url': 'https://' + domain + '/mcp'}
+    files = render_skills(domain, 'claude')
+    files['.claude-plugin/plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+    files['.mcp.json'] = (json.dumps({'mcpServers': {name: server}}, indent=2) + '\n').encode()
     return files
 
 

@@ -1,0 +1,1 @@
+Before dispatching its firmware update, arrange bounded monitoring of the existing account-owned `device.registered` event for this setup goal, without filtering to the old UUID. Confirm event permission and use only the host-supplied callback.
