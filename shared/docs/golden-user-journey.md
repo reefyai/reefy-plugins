@@ -9,7 +9,7 @@ Dev and production use the same code, endpoint paths and contracts. The connecte
 ## Journey
 
 1. Identify the requested app and known account/device context. Returning users can reuse an adopted device. Authentication failure must not be interpreted as an empty account.
-2. If hardware is needed, guide a tested computer-plus-USB selection or compatible existing hardware. Follow [device onboarding](device-onboarding.md) for account-bound image download, Etcher flashing and USB boot. Ask before any purchase or destructive write.
+2. If hardware is needed, guide a tested computer-plus-USB selection or compatible existing hardware. Follow [device onboarding](device-onboarding.md) for account-bound image download, Etcher flashing and USB boot. Leave ordering and payment to the retailer. Ask before any destructive write.
 3. Connect the Reefy account through the host's supported OAuth flow. Reefy's Google/GitHub sign-in identifies the user; Reefy's separate OAuth grant authorizes the assistant. Resume the existing goal after returning. Never ask for credentials in chat.
 4. Identify the intended account-owned new device. Recommend eligible internal storage for a dedicated PC, show its reported model/capacity and exact target, and ask before erasing it. Preserve storage if consent is declined. Use the existing web UI storage behavior; no new firmware capability is required by MCP.
 5. Adopt once, save the operation ID and arrange temporary, scoped event continuation where supported. Re-read authoritative state after subscription to catch races. Backend acceptance is not device readiness. Stop monitoring after completion, failure or cancellation.

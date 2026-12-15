@@ -42,7 +42,7 @@ def test_update_preserves_registered_identity_assets_and_mapping(tmp_path):
         z.writestr('.app.json',json.dumps(mapping))
         z.writestr('assets/icon.svg','<svg/>')
         z.writestr('skills/existing/SKILL.md','Existing workflow')
-    assert build_update(base,out,'reefy.dev','synthetic-app')=={'name':'synthetic-reefy','version':'2026.1214.3'}
+    assert build_update(base,out,'reefy.dev','synthetic-app')=={'name':'synthetic-reefy','version':'2026.1215.0'}
     with zipfile.ZipFile(out) as z:
         assert json.loads(z.read('.app.json'))==mapping
         assert z.read('assets/icon.svg')==b'<svg/>'
@@ -212,7 +212,7 @@ def test_hardware_suggestions_are_optional_product_references_not_checkout(domai
         'optional Reefy-tested examples', 'any retailer',
         'not a required purchase or a Reefy checkout',
         'does not sell these items or process their payments',
-        'do not purchase anything without', 'not live quotes',
+        'retailer handles ordering and payment', 'not live quotes',
         'Do not imply OpenAI endorsement',
     ):
         assert text in guide

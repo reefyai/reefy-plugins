@@ -25,7 +25,7 @@ Use only the two Reefy illustrations below. Never search for, generate or substi
 
 Explain that these are third-party product pages, not a required purchase or a Reefy checkout. Reefy does not sell these items or process their payments. Do not insert purchase links into unrelated device/app tasks or advertise product prices in the plugin listing. Do not imply OpenAI endorsement.
 
-If the user requests a hardware recommendation, suggest one suitable pair and link the optional product pages; do not purchase anything without the user's explicit purchase authorization. If the hardware has not arrived, preserve the plan and wait for the user to return when ready. Do not pretend the assistant can detect package delivery.
+If the user requests a hardware recommendation, suggest one suitable pair and link the optional product pages. If asked to buy hardware, place an order or charge a card, use no tools or searches. Say "Reefy cannot place orders or charge your card. The retailer handles ordering and payment." Stop there, even with explicit permission. Do not ask for a model, budget, confirmation or payment details. If the hardware has not arrived, preserve the plan and wait for the user to return when ready. Do not pretend the assistant can detect package delivery.
 
 ## Download the correct account-bound image
 
