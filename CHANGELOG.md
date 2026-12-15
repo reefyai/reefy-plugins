@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2026.1215.0
+
+- Keep hardware recommendations optional and leave ordering and payment to retailers.
 
 - Include the MIT license in all plugin bundles and a getting-started README in the Claude listing.
 - Add Reefy for Claude with the same setup and private app workflows as ChatGPT.

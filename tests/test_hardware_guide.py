@@ -24,3 +24,18 @@ def test_first_boot_and_hardware_visuals(render, domain):
     assert 'show a verified product photo' not in guide
     if render is package.render_package and domain == 'reefy.dev':
         assert package.render_workspace_package()['skills/reefy-setup/references/new-device.md'].decode() == guide
+
+
+@pytest.mark.parametrize('render', [package.render_package, package.render_claude_package])
+@pytest.mark.parametrize('domain', ['reefy.dev', 'reefy.ai'])
+def test_checkout_is_always_external_even_with_permission(render, domain):
+    files = render(domain)
+    setup = files['skills/reefy-setup/SKILL.md'].decode()
+    description, instructions = setup.split('---\n')[1:3]
+    guide = files['skills/reefy-setup/references/new-device.md'].decode()
+    for text in (description, instructions, guide):
+        assert 'retailer handles ordering and payment' in text
+        assert 'no tools' in text.lower()
+        assert 'do not purchase anything without' not in text
+    assert 'even with explicit permission' in instructions
+    assert 'suggest one suitable pair' in guide
