@@ -19,7 +19,10 @@ MANIFEST = '.claude-plugin/plugin.json'
 def test_claude_package(domain, name):
     files = package.render_claude_package(domain)
     existing = package.render_package(domain)
-    assert set(files) == {MANIFEST, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT}
+    assert set(files) == {MANIFEST, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT, 'README.md'}
+    listing = files['README.md'].decode()
+    assert len(listing.split()) >= 40
+    assert f'https://{domain}/about' in listing and 'Connected apps' in listing
     manifest = json.loads(files[MANIFEST])
     assert manifest['name'] == name
     assert manifest['version'] == json.loads(existing['plugin.json'])['version']
