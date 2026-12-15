@@ -2,6 +2,7 @@
 import hashlib
 import json
 import zipfile
+import struct
 
 import pytest
 
@@ -13,13 +14,19 @@ DEVELOP = 'skills/reefy-develop/SKILL.md'
 GUIDE = 'skills/reefy-setup/references/new-device.md'
 FORMAT = 'skills/reefy-develop/references/project-format.md'
 MANIFEST = '.claude-plugin/plugin.json'
+ICON = '.claude-plugin/icon.png'
 
 
 @pytest.mark.parametrize('domain, name', [('reefy.dev', 'reefy-dev'), ('reefy.ai', 'reefy')])
 def test_claude_package(domain, name):
     files = package.render_claude_package(domain)
     existing = package.render_package(domain)
-    assert set(files) == {MANIFEST, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT, 'README.md', 'LICENSE'}
+    assert set(files) == {MANIFEST, ICON, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT, 'README.md', 'LICENSE'}
+    icon = files[ICON]
+    assert icon.startswith(b'\x89PNG\r\n\x1a\n') and icon[12:16] == b'IHDR'
+    assert struct.unpack('>II', icon[16:24]) == (512, 512)
+    assert len(icon) < 2_000_000
+    assert ICON not in existing and ICON not in package.render_workspace_package()
     listing = files['README.md'].decode()
     assert len(listing.split()) >= 40
     assert f'https://{domain}/about' in listing and 'Connected apps' in listing
@@ -35,6 +42,8 @@ def test_claude_package(domain, name):
     assert files[FORMAT] == existing[FORMAT]
     assert files[GUIDE] == existing[GUIDE]
     for path, data in files.items():
+        if path == ICON:
+            continue
         assert b'{{' not in data
         if path != GUIDE:
             assert b'ChatGPT' not in data and b'OpenAI' not in data
