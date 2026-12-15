@@ -34,6 +34,7 @@ def test_public_sources_do_not_name_private_repositories_or_infrastructure():
 
 def test_shared_skill_is_used_in_both_environments(monkeypatch, tmp_path):
     from shutil import copytree
+    (tmp_path / 'LICENSE').write_bytes(Path('LICENSE').read_bytes())
     copytree('shared', tmp_path / 'shared')
     copytree('providers', tmp_path / 'providers')
     monkeypatch.setattr('package.REPOSITORY', tmp_path)

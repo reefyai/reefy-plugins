@@ -46,6 +46,7 @@ def render_package(domain):
             settings[section].update(overrides[section])
         files['plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
         files['assets/reefy.png'] = (publication / 'reefy.png').read_bytes()
+    files['LICENSE'] = (REPOSITORY / 'LICENSE').read_bytes()
     files.update(render_skills(domain, 'chatgpt'))
     return files
 
@@ -90,6 +91,9 @@ def render_claude_package(domain):
     }
     server = {'type': 'http', 'url': 'https://' + domain + '/mcp'}
     files = render_skills(domain, 'claude')
+    files['LICENSE'] = (REPOSITORY / 'LICENSE').read_bytes()
+    listing = (REPOSITORY / 'providers/claude/listing.md').read_text(encoding='utf-8')
+    files['README.md'] = listing.replace('{{DOMAIN}}', domain).encode()
     files['.claude-plugin/plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
     files['.mcp.json'] = (json.dumps({'mcpServers': {name: server}}, indent=2) + '\n').encode()
     return files
@@ -182,7 +186,7 @@ def render_workspace_package():
     if settings.get('apps') != './.app.json' or 'mcpServers' in settings:
         raise ValueError('Workspace package requires the registered connection only')
     files = {name: data for name, data in render_package('reefy.dev').items()
-             if name.startswith(('skills/', 'assets/'))}
+             if name == 'LICENSE' or name.startswith(('skills/', 'assets/'))}
     files['plugin.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
     files['.app.json'] = mapping_bytes
     overlay = {key: manifest[key] for key in ('name', 'version', 'author', 'description')}

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Include the MIT license in all plugin bundles and a getting-started README in the Claude listing.
 - Add Reefy for Claude with the same setup and private app workflows as ChatGPT.
 - Resume setup in the same chat after Voice and ask which setup to continue in a new chat.
 - Show installation progress and provide a verified app link after the computer confirms startup.

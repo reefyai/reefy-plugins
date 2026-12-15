@@ -19,7 +19,10 @@ MANIFEST = '.claude-plugin/plugin.json'
 def test_claude_package(domain, name):
     files = package.render_claude_package(domain)
     existing = package.render_package(domain)
-    assert set(files) == {MANIFEST, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT}
+    assert set(files) == {MANIFEST, '.mcp.json', SETUP, DEVELOP, GUIDE, FORMAT, 'README.md', 'LICENSE'}
+    listing = files['README.md'].decode()
+    assert len(listing.split()) >= 40
+    assert f'https://{domain}/about' in listing and 'Connected apps' in listing
     manifest = json.loads(files[MANIFEST])
     assert manifest['name'] == name
     assert manifest['version'] == json.loads(existing['plugin.json'])['version']
@@ -66,11 +69,15 @@ def test_archives_and_receipts(tmp_path, monkeypatch):
     assert set(artifacts) == {'reefy.zip', 'reefy-dev.zip', 'reefy-dev-workspace.zip',
                               'reefy-claude.zip', 'reefy-dev-claude.zip'}
     destination = tmp_path / 'dist'
+    license_text = (package.REPOSITORY / 'LICENSE').read_bytes()
+    assert license_text.startswith(b'MIT License\n\nCopyright (c) 2026 Reefy\n')
     for name, entry in artifacts.items():
         path = destination / name
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         assert entry['sha256'] == digest
         assert f'{digest}  {name}\n' in (destination / 'SHA256SUMS').read_text()
+        with zipfile.ZipFile(path) as archive:
+            assert archive.read('LICENSE') == license_text
         if not name.endswith('-claude.zip'):
             continue
         assert entry['artifact_kind'] == 'claude-plugin'
