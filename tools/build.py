@@ -1,6 +1,7 @@
 """Repository automation for reproducible plugin artifacts."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +20,14 @@ def write_archive(path, files):
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o100644 << 16
             archive.writestr(info, data)
+
+
+def check_release_tag(tag, receipt):
+    if receipt['source_dirty']:
+        raise ValueError('Release tags require a clean checkout')
+    versions = {a['package_version'] for a in receipt['artifacts']}
+    if len(versions) != 1 or tag != 'v' + next(iter(versions)):
+        raise ValueError('Release tag must match every package version')
 
 
 def build():
@@ -56,4 +65,7 @@ def build():
 
 
 if __name__ == '__main__':
-    print(json.dumps(build(), indent=2))
+    result = build()
+    if os.environ.get('GITHUB_REF_TYPE') == 'tag':
+        check_release_tag(os.environ['GITHUB_REF_NAME'], result)
+    print(json.dumps(result, indent=2))
