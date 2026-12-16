@@ -49,3 +49,21 @@ migration or reconnection. Updating installed packages is a separate release
 action.
 
 Requirement: https://developers.openai.com/plugins/deploy/submission-errors
+
+## Shared release tags
+
+1. Start from a clean reviewed commit. Run `python -m pytest -q` and
+   `python tools/build.py`. Verify the source SHA, all package versions and
+   hashes in `dist/provenance.json`. Complete the applicable live checks above.
+2. Create one annotated tag matching the shared version, for example
+   `git tag -a v2026.1215.0 -m "Reefy 2026.1215.0" <reviewed-sha>`.
+   Push that tag alone with `git push origin refs/tags/v2026.1215.0`.
+   Wait for the tag build to pass. Check its source SHA against the commit
+   the tag resolves to. Never move or reuse a tag, even after a failed build.
+3. Use the tag build for the ChatGPT ZIP. If the portal inherits existing
+   OAuth settings, verify and record any approved portal-only difference
+   and the uploaded ZIP checksum separately. Keep the source ZIP unchanged.
+4. In Claude, select `plugins/reefy` and enter that exact tag in Branch or tag.
+   Verify the resolved commit, connector registration and publisher preview.
+   Keep auto-publish off. Review and publish each provider separately.
+   For later updates, select the new tag explicitly and repeat validation.
